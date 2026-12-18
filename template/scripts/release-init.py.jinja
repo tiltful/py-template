@@ -1,0 +1,59 @@
+#!/usr/bin/env python3
+# ruff: noqa: I001
+"""Create the initial version tag used as the release baseline."""
+
+import pathlib
+import subprocess
+import sys
+
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+BASELINE_TAG = "v0.1.0"
+
+
+def git(*args: str, capture: bool = False) -> str:
+    result = subprocess.run(
+        ("git", *args),
+        cwd=ROOT,
+        check=True,
+        text=True,
+        stdout=subprocess.PIPE if capture else None,
+    )
+    return result.stdout.strip() if capture else ""
+
+
+def main() -> int:
+    if git("status", "--porcelain", capture=True):
+        print("Working tree must be clean.", file=sys.stderr)
+        return 1
+    if git("branch", "--show-current", capture=True) != "main":
+        print("Run release initialization from main.", file=sys.stderr)
+        return 1
+    if git("tag", "--list", "v*", capture=True):
+        print("Version tags already exist; initialization is only for a new repository.", file=sys.stderr)
+        return 1
+
+    version = next(
+        line.partition("=")[2].strip().strip('"')
+        for line in (ROOT / "pyproject.toml").read_text(encoding="utf-8").splitlines()
+        if line.startswith("version = ")
+    )
+    if version != "0.1.0":
+        print(f"Expected initial project version 0.1.0, found {version}.", file=sys.stderr)
+        return 1
+    if "origin" not in git("remote", capture=True).splitlines():
+        print("An origin remote is required to push the baseline tag.", file=sys.stderr)
+        return 1
+
+    git("tag", "--annotate", BASELINE_TAG, "--message", "Initial version v0.1.0 (release baseline)")
+    git("push", "origin", BASELINE_TAG)
+    print(f"Pushed baseline tag {BASELINE_TAG}. The first release can now be prepared.")
+    return 0
+
+
+if __name__ == "__main__":
+    try:
+        raise SystemExit(main())
+    except subprocess.CalledProcessError as error:
+        print(f"Command failed with exit code {error.returncode}: {error.cmd}", file=sys.stderr)
+        raise SystemExit(error.returncode) from error
