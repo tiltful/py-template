@@ -6,10 +6,10 @@ from __future__ import annotations
 import argparse
 import subprocess
 import sys
-from pathlib import Path
+import pathlib
 
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = pathlib.Path(__file__).resolve().parents[1]
 
 
 def run(*args: str, capture: bool = False) -> str:
@@ -39,7 +39,9 @@ def main() -> int:
         parser.error("working tree is not clean; commit or stash changes first")
     branch = git("branch", "--show-current", capture=True)
     if branch != "main":
-        parser.error(f"releases must be made from main (current branch: {branch or 'detached HEAD'})")
+        parser.error(
+            f"releases must be made from main (current branch: {branch or 'detached HEAD'})"
+        )
 
     git("fetch", "--tags", "origin")
     upstream = git("rev-parse", "--abbrev-ref", "--symbolic-full-name", "@{upstream}", capture=True)
@@ -92,7 +94,10 @@ def main() -> int:
 
     run("git", "push", "origin", "HEAD")
     run("git", "push", "origin", tag)
-    print(f"Released {tag}; the tag-triggered GitHub Actions workflow will publish the GitHub Release.")
+    print(
+        f"Released {tag}; the tag-triggered GitHub Actions workflow "
+        "will publish the GitHub Release."
+    )
     return 0
 
 
@@ -101,4 +106,4 @@ if __name__ == "__main__":
         raise SystemExit(main())
     except subprocess.CalledProcessError as error:
         print(f"Command failed with exit code {error.returncode}: {error.cmd}", file=sys.stderr)
-        raise SystemExit(error.returncode)
+        raise SystemExit(error.returncode) from error
