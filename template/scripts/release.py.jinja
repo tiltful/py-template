@@ -65,7 +65,7 @@ def main() -> int:
             "--count",
             "origin/main...HEAD",
             capture=True,
-        ) != "0\t0":
+        ).split() != ["0", "0"]:
             parser.error("local main must be synchronized with origin/main before releasing")
 
     cliff_args = ["git-cliff", "--bumped-version"]
