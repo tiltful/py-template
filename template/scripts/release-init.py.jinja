@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 # ruff: noqa: I001
+# ruff: noqa: I001
 """Create the initial version tag used as the release baseline."""
 
 import pathlib
@@ -30,7 +31,10 @@ def main() -> int:
         print("Run release initialization from main.", file=sys.stderr)
         return 1
     if git("tag", "--list", "v*", capture=True):
-        print("Version tags already exist; initialization is only for a new repository.", file=sys.stderr)
+        print(
+            "Version tags already exist; initialization is only for a new repository.",
+            file=sys.stderr,
+        )
         return 1
 
     version = next(
@@ -45,7 +49,13 @@ def main() -> int:
         print("An origin remote is required to push the baseline tag.", file=sys.stderr)
         return 1
 
-    git("tag", "--annotate", BASELINE_TAG, "--message", "Initial version v0.1.0 (release baseline)")
+    git(
+        "tag",
+        "--annotate",
+        BASELINE_TAG,
+        "--message",
+        "Initial version v0.1.0 (release baseline)",
+    )
     git("push", "origin", BASELINE_TAG)
     print(f"Pushed baseline tag {BASELINE_TAG}. The first release can now be prepared.")
     return 0
