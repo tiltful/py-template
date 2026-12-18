@@ -1,0 +1,12 @@
+from {{ package_name }}.data import count_parquet_rows, read_parquet
+
+
+def test_parquet_helpers(tmp_path) -> None:
+    import polars as pl
+
+    path = tmp_path / "sample.parquet"
+    frame = pl.DataFrame({"value": [1, 2, 3]})
+    frame.write_parquet(path)
+
+    assert read_parquet(path).height == 3
+    assert count_parquet_rows(path) == 3

@@ -1,0 +1,36 @@
+"""Provider-configurable Pydantic AI starter."""
+
+from __future__ import annotations
+
+import argparse
+import asyncio
+import os
+
+from pydantic_ai import Agent
+
+
+def create_agent(model: str | None = None) -> Agent[None, str]:
+    """Create an agent using an explicit model or the AI_MODEL environment variable."""
+    model_name = model or os.environ.get("AI_MODEL")
+    if not model_name:
+        msg = "Set AI_MODEL to a Pydantic AI model identifier before running the agent."
+        raise RuntimeError(msg)
+    return Agent(model_name)
+
+
+async def ask(prompt: str, *, model: str | None = None) -> str:
+    """Send a prompt to the configured model and return its text output."""
+    result = await create_agent(model).run(prompt)
+    return result.output
+
+
+def main() -> None:
+    """Run a one-shot prompt from the command line."""
+    parser = argparse.ArgumentParser(description="Ask the configured AI model a question.")
+    parser.add_argument("prompt", help="Prompt to send to the model")
+    args = parser.parse_args()
+    print(asyncio.run(ask(args.prompt)))
+
+
+if __name__ == "__main__":
+    main()

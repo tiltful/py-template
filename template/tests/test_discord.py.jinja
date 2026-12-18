@@ -1,0 +1,5 @@
+from {{ package_name }}.discord_bot import ping
+
+
+def test_ping_command_has_application_command_metadata() -> None:
+    assert ping.name == "ping"

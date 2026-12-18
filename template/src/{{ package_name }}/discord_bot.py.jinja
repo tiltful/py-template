@@ -1,0 +1,38 @@
+"""Minimal discord.py bot using application commands only."""
+
+from __future__ import annotations
+
+import discord
+from discord import app_commands
+
+from .config import require_env
+from .logging_config import configure_logging
+
+
+class TemplateBot(discord.Client):
+    """Discord client with a slash-command tree."""
+
+    def __init__(self) -> None:
+        super().__init__(intents=discord.Intents.default())
+        self.tree = app_commands.CommandTree(self)
+
+    async def setup_hook(self) -> None:
+        self.tree.add_command(ping)
+        await self.tree.sync()
+
+
+@app_commands.command(name="ping", description="Check whether the bot is responding.")
+async def ping(interaction: discord.Interaction) -> None:
+    """Reply to /ping."""
+    await interaction.response.send_message("Pong!")
+
+
+def main() -> None:
+    """Run the Discord bot."""
+    configure_logging()
+    client = TemplateBot()
+    client.run(require_env("DISCORD_BOT_TOKEN"), log_handler=None)
+
+
+if __name__ == "__main__":
+    main()

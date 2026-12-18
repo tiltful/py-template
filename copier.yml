@@ -1,0 +1,110 @@
+_min_copier_version: "9.19.0"
+_subdirectory: template
+_answers_file: .copier-answers.yml
+
+_exclude:
+  - |
+    {% if not cli %}
+    /src/{{ package_name }}/cli.py
+    /tests/test_cli.py
+    {% endif %}
+    {% if not automation %}
+    /src/{{ package_name }}/automation.py
+    /tests/test_automation.py
+    {% endif %}
+    {% if not telegram %}
+    /src/{{ package_name }}/telegram_bot.py
+    /tests/test_telegram.py
+    {% endif %}
+    {% if not discord %}
+    /src/{{ package_name }}/discord_bot.py
+    /tests/test_discord.py
+    {% endif %}
+    {% if not ai %}
+    /src/{{ package_name }}/ai.py
+    /tests/test_ai.py
+    {% endif %}
+    {% if not data %}
+    /src/{{ package_name }}/data.py
+    /tests/test_data.py
+    {% endif %}
+    {% if not browser %}
+    /src/{{ package_name }}/browser.py
+    /tests/test_browser.py
+    {% endif %}
+    {% if not ml %}
+    /src/{{ package_name }}/ml.py
+    /tests/test_ml.py
+    {% endif %}
+
+project_name:
+  type: str
+  help: Human-readable project name
+  default: "{{ _folder_name }}"
+
+package_name:
+  type: str
+  help: Python package name (importable module name)
+  default: "{{ project_name|lower|replace('-', '_')|replace(' ', '_') }}"
+  validator: >-
+    {% if not (package_name | regex_search('^[a-z][a-z0-9_]*$')) %}
+    Use lowercase letters, digits and underscores; start with a letter.
+    {% endif %}
+
+description:
+  type: str
+  help: Short project description
+  default: "A Python application built with uv."
+
+python_version:
+  type: str
+  help: Python interpreter version to pin for local development
+  choices:
+    - "3.12"
+    - "3.13"
+    - "3.14"
+    - "3.15"
+  default: "3.15"
+
+cli:
+  type: bool
+  help: Add a Typer + Rich command-line interface
+  default: false
+
+automation:
+  type: bool
+  help: Add HTTPX and retry helpers for API automation
+  default: false
+
+telegram:
+  type: bool
+  help: Add an aiogram Telegram bot starter
+  default: false
+
+discord:
+  type: bool
+  help: Add a discord.py application-command bot starter
+  default: false
+
+ai:
+  type: bool
+  help: Add a provider-configurable Pydantic AI agent starter
+  default: false
+
+data:
+  type: bool
+  help: Add Polars and DuckDB data utilities
+  default: false
+
+browser:
+  type: bool
+  help: Add an async Playwright browser helper
+  default: false
+
+ml:
+  type: bool
+  help: Add PyTorch and Transformers starter utilities
+  default: false
+
+_tasks:
+  - "uv lock"

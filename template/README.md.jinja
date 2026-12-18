@@ -1,0 +1,62 @@
+<div align="center">
+
+# {{ project_name }}
+
+{{ description }}
+
+**Generated from [tiltful/python-template](https://github.com/tiltful/python-template).**
+
+</div>
+
+## Getting started
+
+```sh
+uv sync --locked
+uv run {{ package_name }}
+```
+
+Quality checks:
+
+```sh
+uv run pytest
+uv run ruff check .
+uv run ruff format --check .
+uv run ty check
+```
+
+## Selected integrations
+
+{% if cli %}- **CLI** — Typer + Rich. Try `uv run {{ package_name }} hello Tilt`.
+{% endif %}{% if automation %}- **Automation** — HTTPX and Tenacity helpers for resilient API calls.
+{% endif %}{% if telegram %}- **Telegram** — aiogram bot with a `/start` command.
+{% endif %}{% if discord %}- **Discord** — discord.py bot with a `/ping` application command.
+{% endif %}{% if ai %}- **AI** — Pydantic AI agent; configure `AI_MODEL` and provider credentials.
+{% endif %}{% if data %}- **Data** — Polars and DuckDB starter utilities.
+{% endif %}{% if browser %}- **Browser** — Playwright async page-title helper.
+{% endif %}{% if ml %}- **ML** — PyTorch tensor helper and Transformers pipeline factory.
+{% endif %}{% if not (cli or automation or telegram or discord or ai or data or browser or ml) %}No optional integrations were selected. The base project uses only the Python standard library at runtime.
+{% endif %}
+
+{% if telegram %}
+## Telegram
+
+Set `TELEGRAM_BOT_TOKEN`, then run `uv run {{ package_name }}-telegram`.
+{% endif %}{% if discord %}
+## Discord
+
+Set `DISCORD_BOT_TOKEN`, invite the bot with the `applications.commands` scope, then run `uv run {{ package_name }}-discord`. The starter uses default intents and does not enable privileged message-content or member intents.
+{% endif %}{% if ai %}
+## AI agent
+
+Set `AI_MODEL` to a Pydantic AI model identifier and configure the provider credentials, then run `uv run {{ package_name }}-ask "Your prompt"`.
+{% endif %}{% if browser %}
+## Browser automation
+
+Install Chromium once with `uv run playwright install chromium`.
+{% endif %}
+
+## Secrets
+
+Configuration is read from environment variables. The starter intentionally does not load dotenv files automatically. Never commit real tokens or API keys.
+
+MIT License.

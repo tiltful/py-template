@@ -1,0 +1,25 @@
+from __future__ import annotations
+
+import typer
+from rich.console import Console
+
+from .logging_config import configure_logging
+
+app = typer.Typer(no_args_is_help=True, help="{{ description }}")
+console = Console()
+
+
+@app.callback()
+def _configure() -> None:
+    configure_logging()
+
+
+@app.command()
+def hello(name: str = "world") -> None:
+    """Print a friendly greeting."""
+    console.print(f"Hello, {name}!")
+
+
+def main() -> None:
+    """Run the command-line application."""
+    app()
