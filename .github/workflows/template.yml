@@ -238,7 +238,7 @@ jobs:
           uv run --locked ty check
       - name: Exercise developer toolchain
         if: matrix.profile == 'minimal'
-        uses: jdx/mise-action@v2
+        uses: jdx/mise-action@v4
       - name: Run Task, hooks, audit, build and Git-Cliff
         if: matrix.profile == 'minimal'
         working-directory: ${{ runner.temp }}/generated
