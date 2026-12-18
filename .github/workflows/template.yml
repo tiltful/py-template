@@ -215,6 +215,11 @@ jobs:
           test -f "$RUNNER_TEMP/generated/.github/workflows/ci.yml"
           test -f "$RUNNER_TEMP/generated/uv.lock"
           test -f "$RUNNER_TEMP/generated/.copier-answers.yml"
+          test -f "$RUNNER_TEMP/generated/Taskfile.yml"
+          test -f "$RUNNER_TEMP/generated/mise.toml"
+          test -f "$RUNNER_TEMP/generated/cliff.toml"
+          test -f "$RUNNER_TEMP/generated/.pre-commit-config.yaml"
+          test -f "$RUNNER_TEMP/generated/.github/workflows/release.yml"
       - name: Install locked dependencies
         if: matrix.install
         working-directory: ${{ runner.temp }}/generated
@@ -231,6 +236,24 @@ jobs:
           uv run --locked ruff check .
           uv run --locked ruff format --check .
           uv run --locked ty check
+      - name: Exercise developer toolchain
+        if: matrix.profile == 'minimal'
+        uses: jdx/mise-action@v2
+      - name: Run Task, hooks, audit, build and Git-Cliff
+        if: matrix.profile == 'minimal'
+        working-directory: ${{ runner.temp }}/generated
+        run: |
+          mise install
+          task --list
+          task setup
+          task ci
+          task build
+          git init -b main
+          git config user.name "Template CI"
+          git config user.email "template-ci@example.invalid"
+          git add -A
+          git commit -m "🧪 test: smoke fixture"
+          task changelog:unreleased
       - name: Resolve ML profile
         if: ${{ !matrix.install }}
         working-directory: ${{ runner.temp }}/generated
