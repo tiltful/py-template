@@ -130,6 +130,16 @@ jobs:
             browser: true
             ml: false
             install: true
+          - profile: all-without-ml
+            cli: true
+            automation: true
+            telegram: true
+            discord: true
+            ai: true
+            data: true
+            browser: true
+            ml: false
+            install: true
           - profile: all-integrations
             cli: true
             automation: true
