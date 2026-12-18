@@ -10,19 +10,33 @@
 
 ## Getting started
 
-```sh
-uv sync --locked
-uv run {{ package_name }}
-```
-
-Quality checks:
+Install the pinned tools with [mise](https://mise.jdx.dev/), then:
 
 ```sh
-uv run pytest
-uv run ruff check .
-uv run ruff format --check .
-uv run ty check
+mise install
+task setup
+task check
 ```
+
+Run the application with `uv run {{ package_name }}`.
+
+## Developer workflow
+
+| Command | Purpose |
+| --- | --- |
+| `task lint` | Ruff lint |
+| `task format` | Apply formatting |
+| `task format:check` | Check formatting |
+| `task typecheck` | Static type checking with ty |
+| `task test` / `task test:cover` | Tests, optionally with coverage |
+| `task audit` | Audit locked dependencies with pip-audit |
+| `task check` / `task ci` | Quality checks / all checks including audit |
+| `task build` | Build wheel and source distribution |
+| `task changelog` | Generate CHANGELOG from Git history |
+| `task changelog:unreleased` | Preview unreleased changelog entries |
+| `task release:check` | Validate and build before release |
+
+Git hooks are installed by `task setup`. They run Ruff and ty before commits. Commit messages follow **Gitmoji + Conventional Commits**, for example `✨ feat: add a command`; Git-Cliff groups these commits into the changelog.
 
 ## Selected integrations
 
@@ -54,6 +68,10 @@ Set `AI_MODEL` to a Pydantic AI model identifier and configure the provider cred
 
 Install Chromium once with `uv run playwright install chromium`.
 {% endif %}
+
+## Releases
+
+Push a version tag such as `v1.0.0` to build distributions, generate a CycloneDX SBOM, audit dependencies and publish a GitHub Release. The workflow does not publish to PyPI; configure a separate Trusted Publisher before enabling package publication.
 
 ## Secrets
 
