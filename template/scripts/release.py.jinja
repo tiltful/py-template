@@ -1,0 +1,104 @@
+#!/usr/bin/env python3
+"""Prepare a SemVer release using Git-Cliff and uv."""
+
+from __future__ import annotations
+
+import argparse
+import subprocess
+import sys
+from pathlib import Path
+
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def run(*args: str, capture: bool = False) -> str:
+    result = subprocess.run(
+        args,
+        cwd=ROOT,
+        check=True,
+        text=True,
+        stdout=subprocess.PIPE if capture else None,
+    )
+    return result.stdout.strip() if capture else ""
+
+
+def git(*args: str, capture: bool = False) -> str:
+    return run("git", *args, capture=capture)
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Bump version, update changelog, tag and push.")
+    parser.add_argument("--bump", choices=("auto", "major", "minor", "patch"), default="auto")
+    parser.add_argument("--dry-run", action="store_true", help="Preview without changing files.")
+    parser.add_argument("--yes", action="store_true", help="Skip the confirmation prompt.")
+    parser.add_argument("--no-push", action="store_true", help="Create the commit and tag locally.")
+    args = parser.parse_args()
+
+    if git("status", "--porcelain", capture=True):
+        parser.error("working tree is not clean; commit or stash changes first")
+    branch = git("branch", "--show-current", capture=True)
+    if branch != "main":
+        parser.error(f"releases must be made from main (current branch: {branch or 'detached HEAD'})")
+
+    git("fetch", "--tags", "origin")
+    upstream = git("rev-parse", "--abbrev-ref", "--symbolic-full-name", "@{upstream}", capture=True)
+    if upstream != "origin/main":
+        parser.error(f"main must track origin/main (current upstream: {upstream})")
+    if git("rev-list", "--left-right", "--count", "origin/main...HEAD", capture=True) != "0\t0":
+        parser.error("local main must be synchronized with origin/main before releasing")
+
+    cliff_args = ["git-cliff", "--bumped-version"]
+    if args.bump != "auto":
+        cliff_args.extend(("--bump", args.bump))
+    version = run(*cliff_args, capture=True).removeprefix("v")
+    if not version:
+        parser.error("Git-Cliff did not calculate a release version; check unreleased commits")
+
+    tag = f"v{version}"
+    try:
+        git("rev-parse", "--verify", f"refs/tags/{tag}", capture=True)
+    except subprocess.CalledProcessError:
+        pass
+    else:
+        parser.error(f"tag {tag} already exists")
+
+    notes = run("git-cliff", "--unreleased", "--strip", "header", capture=True)
+    if not notes:
+        parser.error("there are no unreleased changelog entries")
+
+    print(f"Next release: {tag}")
+    print("\n" + notes)
+    if args.dry_run:
+        print("\nDry run only; no files or Git refs were changed.")
+        return 0
+    if not args.yes and input(f"Create and push {tag}? [y/N] ").strip().lower() not in {"y", "yes"}:
+        print("Release cancelled.")
+        return 0
+
+    run("uv", "version", version)
+    run("git-cliff", "--tag", tag, "--output", "CHANGELOG.md")
+    run("uv", "lock", "--check")
+    run("task", "ci")
+    run("task", "build")
+
+    run("git", "add", "pyproject.toml", "uv.lock", "CHANGELOG.md")
+    run("git", "commit", "-m", f"🔖 chore(release): {tag}")
+    run("git", "tag", "--annotate", tag, "--message", f"Release {tag}")
+
+    if args.no_push:
+        print(f"Created {tag} locally. Push the commit and tag when ready.")
+        return 0
+
+    run("git", "push", "origin", "HEAD")
+    run("git", "push", "origin", tag)
+    print(f"Released {tag}; the tag-triggered GitHub Actions workflow will publish the GitHub Release.")
+    return 0
+
+
+if __name__ == "__main__":
+    try:
+        raise SystemExit(main())
+    except subprocess.CalledProcessError as error:
+        print(f"Command failed with exit code {error.returncode}: {error.cmd}", file=sys.stderr)
+        raise SystemExit(error.returncode)
