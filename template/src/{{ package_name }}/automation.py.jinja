@@ -5,13 +5,13 @@ from __future__ import annotations
 from typing import Any
 
 import httpx
-from tenacity import retry, retry_if_exception_type, stop_after_attempt, wait_exponential_jitter
+from tenacity import retry, retry_if_exception_type, stop_after_attempt, wait_random_exponential
 
 
 @retry(
     retry=retry_if_exception_type(httpx.TransportError),
     stop=stop_after_attempt(3),
-    wait=wait_exponential_jitter(multiplier=0.25, max=2.0),
+    wait=wait_random_exponential(multiplier=0.25, max=2.0),
     reraise=True,
 )
 async def fetch_json(
