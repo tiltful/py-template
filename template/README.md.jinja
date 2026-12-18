@@ -24,6 +24,8 @@ Run the application with `uv run {{ package_name }}`.
 
 | Command | Purpose |
 | --- | --- |
+| `task setup` | Install locked dependencies |
+| `task hooks:install` | Install Git hooks after `git init` |
 | `task lint` | Ruff lint |
 | `task format` | Apply formatting |
 | `task format:check` | Check formatting |
@@ -36,7 +38,7 @@ Run the application with `uv run {{ package_name }}`.
 | `task changelog:unreleased` | Preview unreleased changelog entries |
 | `task release:check` | Validate and build before release |
 
-Git hooks are installed by `task setup`. They run Ruff and ty before commits. Commit messages follow **Gitmoji + Conventional Commits**, for example `✨ feat: add a command`; Git-Cliff groups these commits into the changelog.
+After initializing Git, run `task hooks:install` to install pre-commit hooks. They run Ruff and ty before commits. Commit messages follow **Gitmoji + Conventional Commits**, for example `✨ feat: add a command`; Git-Cliff groups these commits into the changelog.
 
 ## Selected integrations
 
