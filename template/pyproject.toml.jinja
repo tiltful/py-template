@@ -63,6 +63,9 @@ src = ["src", "tests"]
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]
 
+[tool.ruff.lint.isort]
+known-first-party = ["{{ package_name }}"]
+
 [tool.ruff.format]
 quote-style = "double"
 indent-style = "space"
