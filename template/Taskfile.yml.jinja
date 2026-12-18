@@ -1,0 +1,64 @@
+version: '3'
+
+vars:
+  PACKAGE: {{ package_name }}
+
+tasks:
+  default:
+    desc: Show available development tasks
+    cmds:
+      - task --list
+  setup:
+    desc: Install locked dependencies and development hooks
+    cmds:
+      - uv sync --locked
+      - uv run pre-commit install
+  lint:
+    desc: Run Ruff lint checks
+    cmds:
+      - uv run --locked ruff check .
+  format:
+    desc: Format Python source
+    cmds:
+      - uv run --locked ruff format .
+  format:check:
+    desc: Check formatting
+    cmds:
+      - uv run --locked ruff format --check .
+  typecheck:
+    desc: Run ty
+    cmds:
+      - uv run --locked ty check
+  test:
+    desc: Run tests
+    cmds:
+      - uv run --locked pytest
+  test:cover:
+    desc: Run tests with coverage threshold
+    cmds:
+      - uv run --locked pytest --cov={{ package_name }} --cov-report=term-missing --cov-fail-under=80
+  audit:
+    desc: Audit locked dependencies
+    cmds:
+      - uv run --locked pip-audit
+  check:
+    desc: Run lint, formatting, typing and tests
+    deps: [lint, format:check, typecheck, test]
+  ci:
+    desc: Run all local checks, including dependency audit
+    deps: [check, audit]
+  build:
+    desc: Build wheel and source distribution
+    cmds:
+      - uv build
+  changelog:
+    desc: Generate changelog from Git history
+    cmds:
+      - git-cliff --output CHANGELOG.md
+  changelog:unreleased:
+    desc: Preview unreleased entries
+    cmds:
+      - git-cliff --unreleased
+  release:check:
+    desc: Validate before release
+    deps: [ci, build]
