@@ -255,6 +255,7 @@ jobs:
           git add -A
           git commit -m "🧪 test: smoke fixture"
           task changelog:unreleased
+          task release:dry
       - name: Resolve ML profile
         if: ${{ !matrix.install }}
         working-directory: ${{ runner.temp }}/generated
