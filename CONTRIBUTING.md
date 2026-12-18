@@ -17,24 +17,29 @@ Template files ending in `.jinja` are rendered by Copier. Keep feature dependenc
 ```sh
 copier copy --trust --vcs-ref HEAD --defaults . /tmp/python-template-smoke
 cd /tmp/python-template-smoke
-uv sync --locked
-uv run pytest
-uv run ruff check .
-uv run ruff format --check .
-uv run ty check
+mise install
+task setup
+task ci
 ```
 
 Use a Copier data file to test specific feature combinations. The GitHub Actions template workflow exercises individual and combined integrations.
 
 ## Commit convention
 
-Use Gitmoji + Conventional Commits, for example:
+Use **Gitmoji + Conventional Commits**:
 
 ```text
 ✨ feat: add optional Telegram integration
 🐛 fix: handle empty package names
 ♻️ refactor: simplify template conditions
 🧪 test: cover combined bot integrations
+📝 docs: explain release workflow
 ```
+
+Git-Cliff uses these prefixes to group changelog entries. Keep the parser in `cliff.toml` synchronized with this convention.
+
+## Local tooling
+
+The generated project pins uv, Task and Git-Cliff in `mise.toml`. Run `mise install` and `task setup` once. `task check` runs lint, formatting, type checking and tests; `task ci` also audits dependencies; `task release:check` additionally builds distributions.
 
 Open a pull request against `main`. Do not merge until required checks pass and the change has been reviewed.
