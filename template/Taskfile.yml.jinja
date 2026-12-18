@@ -9,9 +9,12 @@ tasks:
     cmds:
       - task --list
   setup:
-    desc: Install locked dependencies and development hooks
+    desc: Install locked dependencies
     cmds:
       - uv sync --locked
+  hooks:install:
+    desc: Install Git hooks (run after initializing Git)
+    cmds:
       - uv run pre-commit install
   lint:
     desc: Run Ruff lint checks
