@@ -7,6 +7,7 @@ import argparse
 import pathlib
 import subprocess
 import sys
+import tomllib
 
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -74,6 +75,11 @@ def main() -> int:
     version = run(*cliff_args, capture=True).removeprefix("v")
     if not version:
         parser.error("Git-Cliff did not calculate a release version; check unreleased commits")
+    current_version = tomllib.loads(
+        (ROOT / "pyproject.toml").read_text(encoding="utf-8")
+    )["project"]["version"]
+    if version == current_version:
+        parser.error("there are no release-worthy commits since the latest tag")
 
     tag = f"v{version}"
     try:
