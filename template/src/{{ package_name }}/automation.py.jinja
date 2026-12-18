@@ -11,7 +11,7 @@ from tenacity import retry, retry_if_exception_type, stop_after_attempt, wait_ex
 @retry(
     retry=retry_if_exception_type(httpx.TransportError),
     stop=stop_after_attempt(3),
-    wait=wait_exponential_jitter(initial=0.25, max=2.0),
+    wait=wait_exponential_jitter(multiplier=0.25, max=2.0),
     reraise=True,
 )
 async def fetch_json(

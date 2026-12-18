@@ -15,7 +15,7 @@ def _configure() -> None:
 
 
 @app.command()
-def hello(name: str = "world") -> None:
+def hello(name: str = typer.Argument("world", help="Who to greet")) -> None:
     """Print a friendly greeting."""
     console.print(f"Hello, {name}!")
 

@@ -1,6 +1,6 @@
-{% if cli %}
+{% if cli -%}
 from .cli import main
-{% else %}
+{% else -%}
 from __future__ import annotations
 
 import logging
