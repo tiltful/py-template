@@ -37,6 +37,9 @@ Run the application with `uv run {{ package_name }}`.
 | `task changelog` | Generate CHANGELOG from Git history |
 | `task changelog:unreleased` | Preview unreleased changelog entries |
 | `task release:check` | Validate and build before release |
+| `task release:dry` | Preview the next version and release notes |
+| `task release` | Automatically bump, update changelog, commit, tag and push |
+| `task release:patch` / `minor` / `major` | Choose the SemVer increment explicitly |
 
 After initializing Git, run `task hooks:install` to install pre-commit hooks. They run Ruff and ty before commits. Commit messages follow **Gitmoji + Conventional Commits**, for example `✨ feat: add a command`; Git-Cliff groups these commits into the changelog.
 
@@ -73,7 +76,7 @@ Install Chromium once with `uv run playwright install chromium`.
 
 ## Releases
 
-Push a version tag such as `v1.0.0` to build distributions, generate a CycloneDX SBOM, audit dependencies and publish a GitHub Release. The workflow does not publish to PyPI; configure a separate Trusted Publisher before enabling package publication.
+Run `task release:dry` to preview the next version, then `task release` to create the release. Git-Cliff calculates the SemVer bump from Gitmoji + Conventional Commits; the command updates `pyproject.toml`, `uv.lock` and `CHANGELOG.md`, runs checks/build, creates a release commit and annotated `vX.Y.Z` tag, then pushes both. Use `task release:patch`, `task release:minor` or `task release:major` to override the automatic bump. The tag-triggered workflow builds wheel/sdist, generates a CycloneDX SBOM, audits dependencies and publishes a GitHub Release. It does not publish to PyPI; configure a separate Trusted Publisher before enabling package publication.
 
 ## Secrets
 
