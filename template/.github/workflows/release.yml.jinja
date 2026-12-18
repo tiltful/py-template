@@ -9,6 +9,7 @@ permissions:
 
 jobs:
   build:
+    if: {% raw %}${{ github.ref_name != 'v0.1.0' }}{% endraw %}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
