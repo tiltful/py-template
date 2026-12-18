@@ -67,6 +67,9 @@ def main() -> int:
         ).split() != ["0", "0"]:
             parser.error("local main must be synchronized with origin/main before releasing")
 
+    if not git("tag", "--list", "v*", capture=True):
+        parser.error("no baseline release tag; run task release:init once after pushing main")
+
     cliff_args = ["git-cliff", "--bumped-version"]
     if args.bump != "auto":
         cliff_args.extend(("--bump", args.bump))
