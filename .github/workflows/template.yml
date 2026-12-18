@@ -254,6 +254,7 @@ jobs:
           git config user.email "template-ci@example.invalid"
           git add -A
           git commit -m "🧪 test: smoke fixture"
+          git tag -a v0.1.0 -m "Initial version v0.1.0"
           printf "release tooling smoke test\\n" > RELEASE_SMOKE.md
           git add RELEASE_SMOKE.md
           git commit -m "✨ feat: exercise release tooling"
