@@ -66,6 +66,10 @@ select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]
 [tool.ruff.lint.isort]
 known-first-party = ["{{ package_name }}"]
 
+[tool.ruff.lint.per-file-ignores]
+# The executable entry point is a small dispatcher with one intentional relative import.
+"src/{{ package_name }}/__main__.py" = ["I001"]
+
 [tool.ruff.format]
 quote-style = "double"
 indent-style = "space"
