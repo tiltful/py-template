@@ -254,6 +254,9 @@ jobs:
           git config user.email "template-ci@example.invalid"
           git add -A
           git commit -m "🧪 test: smoke fixture"
+          printf "release tooling smoke test\\n" > RELEASE_SMOKE.md
+          git add RELEASE_SMOKE.md
+          git commit -m "✨ feat: exercise release tooling"
           task changelog:unreleased
           task release:dry
       - name: Resolve ML profile
