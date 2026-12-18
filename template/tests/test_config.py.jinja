@@ -1,0 +1,21 @@
+from __future__ import annotations
+
+import pytest
+
+from {{ package_name }}.config import get_env, require_env
+
+
+def test_get_env_returns_default_when_missing(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("TEMPLATE_TEST_VALUE", raising=False)
+    assert get_env("TEMPLATE_TEST_VALUE", "fallback") == "fallback"
+
+
+def test_require_env_returns_value(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("TEMPLATE_TEST_VALUE", "configured")
+    assert require_env("TEMPLATE_TEST_VALUE") == "configured"
+
+
+def test_require_env_rejects_empty_value(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("TEMPLATE_TEST_VALUE", " ")
+    with pytest.raises(RuntimeError, match="TEMPLATE_TEST_VALUE"):
+        require_env("TEMPLATE_TEST_VALUE")

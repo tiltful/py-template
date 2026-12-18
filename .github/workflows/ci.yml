@@ -1,0 +1,31 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  template-metadata:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          version: "0.13.17"
+      - name: Validate Copier configuration
+        run: |
+          uv run --no-project --with pyyaml python - <<'PY'
+          from pathlib import Path
+          import yaml
+          config = yaml.safe_load(Path("copier.yml").read_text())
+          assert config["_subdirectory"] == "template"
+          assert config["python_version"]["default"] == "3.15"
+          for feature in ("cli", "automation", "telegram", "discord", "ai", "data", "browser", "ml"):
+              assert config[feature]["type"] == "bool"
+          print("Copier configuration looks valid.")
+          PY

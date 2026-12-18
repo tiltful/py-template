@@ -1,0 +1,237 @@
+name: Template smoke tests
+on:
+  push:
+    branches: [main]
+  pull_request:
+    paths:
+      - "copier.yml"
+      - "template/**"
+      - ".github/workflows/template.yml"
+permissions:
+  contents: read
+concurrency:
+  group: template-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        include:
+          - profile: minimal
+            cli: false
+            automation: false
+            telegram: false
+            discord: false
+            ai: false
+            data: false
+            browser: false
+            ml: false
+            install: true
+          - profile: cli
+            cli: true
+            automation: false
+            telegram: false
+            discord: false
+            ai: false
+            data: false
+            browser: false
+            ml: false
+            install: true
+          - profile: automation
+            cli: false
+            automation: true
+            telegram: false
+            discord: false
+            ai: false
+            data: false
+            browser: false
+            ml: false
+            install: true
+          - profile: telegram
+            cli: false
+            automation: false
+            telegram: true
+            discord: false
+            ai: false
+            data: false
+            browser: false
+            ml: false
+            install: true
+          - profile: discord
+            cli: false
+            automation: false
+            telegram: false
+            discord: true
+            ai: false
+            data: false
+            browser: false
+            ml: false
+            install: true
+          - profile: ai
+            cli: false
+            automation: false
+            telegram: false
+            discord: false
+            ai: true
+            data: false
+            browser: false
+            ml: false
+            install: true
+          - profile: data
+            cli: false
+            automation: false
+            telegram: false
+            discord: false
+            ai: false
+            data: true
+            browser: false
+            ml: false
+            install: true
+          - profile: browser
+            cli: false
+            automation: false
+            telegram: false
+            discord: false
+            ai: false
+            data: false
+            browser: true
+            ml: false
+            install: true
+          - profile: ml
+            cli: false
+            automation: false
+            telegram: false
+            discord: false
+            ai: false
+            data: false
+            browser: false
+            ml: true
+            install: false
+          - profile: bots-and-ai
+            cli: false
+            automation: true
+            telegram: true
+            discord: true
+            ai: true
+            data: false
+            browser: false
+            ml: false
+            install: true
+          - profile: data-and-browser
+            cli: false
+            automation: true
+            telegram: false
+            discord: false
+            ai: false
+            data: true
+            browser: true
+            ml: false
+            install: true
+          - profile: all-without-ml
+            cli: true
+            automation: true
+            telegram: true
+            discord: true
+            ai: true
+            data: true
+            browser: true
+            ml: false
+            install: true
+          - profile: all-integrations
+            cli: true
+            automation: true
+            telegram: true
+            discord: true
+            ai: true
+            data: true
+            browser: true
+            ml: true
+            install: false
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          version: "0.13.17"
+          enable-cache: true
+      - name: Install Copier
+        run: uv tool install copier==9.19.1
+      - name: Prepare answers
+        env:
+          PROFILE: ${{ matrix.profile }}
+          CLI: ${{ matrix.cli }}
+          AUTOMATION: ${{ matrix.automation }}
+          TELEGRAM: ${{ matrix.telegram }}
+          DISCORD: ${{ matrix.discord }}
+          AI: ${{ matrix.ai }}
+          DATA: ${{ matrix.data }}
+          BROWSER: ${{ matrix.browser }}
+          ML: ${{ matrix.ml }}
+        run: |
+          cat > /tmp/answers.yml <<EOF
+          project_name: smoke-test
+          package_name: smoke_test
+          description: Generated project used by template CI.
+          python_version: "3.15"
+          cli: ${CLI}
+          automation: ${AUTOMATION}
+          telegram: ${TELEGRAM}
+          discord: ${DISCORD}
+          ai: ${AI}
+          data: ${DATA}
+          browser: ${BROWSER}
+          ml: ${ML}
+          EOF
+          echo "Testing profile: ${PROFILE}"
+      - name: Generate project
+        run: copier copy --defaults --trust --vcs-ref HEAD --data-file /tmp/answers.yml . "$RUNNER_TEMP/generated"
+      - name: Verify generated feature files
+        env:
+          CLI: ${{ matrix.cli }}
+          AUTOMATION: ${{ matrix.automation }}
+          TELEGRAM: ${{ matrix.telegram }}
+          DISCORD: ${{ matrix.discord }}
+          AI: ${{ matrix.ai }}
+          DATA: ${{ matrix.data }}
+          BROWSER: ${{ matrix.browser }}
+          ML: ${{ matrix.ml }}
+        run: |
+          check_feature() {
+            name="$1"
+            enabled="$2"
+            file="$RUNNER_TEMP/generated/src/smoke_test/$name.py"
+            if [ "$enabled" = "true" ]; then test -f "$file"; else test ! -e "$file"; fi
+          }
+          check_feature cli "$CLI"
+          check_feature automation "$AUTOMATION"
+          check_feature telegram_bot "$TELEGRAM"
+          check_feature discord_bot "$DISCORD"
+          check_feature ai "$AI"
+          check_feature data "$DATA"
+          check_feature browser "$BROWSER"
+          check_feature ml "$ML"
+          test -f "$RUNNER_TEMP/generated/.github/workflows/ci.yml"
+          test -f "$RUNNER_TEMP/generated/uv.lock"
+          test -f "$RUNNER_TEMP/generated/.copier-answers.yml"
+      - name: Install locked dependencies
+        if: matrix.install
+        working-directory: ${{ runner.temp }}/generated
+        run: uv sync --locked
+      - name: Install Chromium
+        if: matrix.browser == true && matrix.install
+        working-directory: ${{ runner.temp }}/generated
+        run: uv run playwright install --with-deps chromium
+      - name: Run generated project checks
+        if: matrix.install
+        working-directory: ${{ runner.temp }}/generated
+        run: |
+          uv run --locked pytest
+          uv run --locked ruff check .
+          uv run --locked ruff format --check .
+          uv run --locked ty check
+      - name: Resolve ML profile
+        if: ${{ !matrix.install }}
+        working-directory: ${{ runner.temp }}/generated
+        run: uv lock --check

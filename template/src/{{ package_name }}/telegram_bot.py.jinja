@@ -1,0 +1,41 @@
+"""Minimal aiogram Telegram bot."""
+
+from __future__ import annotations
+
+import asyncio
+
+from aiogram import Bot, Dispatcher, Router
+from aiogram.filters import CommandStart
+from aiogram.types import Message
+
+from .config import require_env
+from .logging_config import configure_logging
+
+router = Router()
+
+
+@router.message(CommandStart())
+async def start_command(message: Message) -> None:
+    """Reply to /start."""
+    await message.answer("Hello! The bot is online.")
+
+
+async def run_bot() -> None:
+    """Start long polling and close the bot session on shutdown."""
+    bot = Bot(token=require_env("TELEGRAM_BOT_TOKEN"))
+    dispatcher = Dispatcher()
+    dispatcher.include_router(router)
+    try:
+        await dispatcher.start_polling(bot)
+    finally:
+        await bot.session.close()
+
+
+def main() -> None:
+    """Configure logging and run the Telegram bot."""
+    configure_logging()
+    asyncio.run(run_bot())
+
+
+if __name__ == "__main__":
+    main()

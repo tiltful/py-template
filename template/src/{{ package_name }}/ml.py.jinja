@@ -1,0 +1,18 @@
+"""Minimal PyTorch and Transformers helpers."""
+
+from __future__ import annotations
+
+from typing import Any
+
+import torch
+from transformers import pipeline
+
+
+def tensor_sum(values: list[float]) -> float:
+    """Return the sum of a sequence using a PyTorch tensor."""
+    return float(torch.tensor(values, dtype=torch.float32).sum().item())
+
+
+def create_text_classifier(model_name: str) -> Any:
+    """Create a Transformers text-classification pipeline for the given model."""
+    return pipeline("text-classification", model=model_name)

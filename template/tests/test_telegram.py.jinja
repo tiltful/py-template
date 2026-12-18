@@ -1,0 +1,5 @@
+from {{ package_name }}.telegram_bot import router
+
+
+def test_telegram_router_is_registered() -> None:
+    assert router.message.handlers

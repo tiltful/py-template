@@ -1,0 +1,18 @@
+from __future__ import annotations
+
+import asyncio
+
+import httpx
+
+from {{ package_name }}.automation import fetch_json
+
+
+def test_fetch_json_with_mock_transport() -> None:
+    transport = httpx.MockTransport(lambda request: httpx.Response(200, json={"ok": True}))
+
+    async def run() -> None:
+        async with httpx.AsyncClient(transport=transport) as client:
+            result = await fetch_json("https://example.test/status", client=client)
+            assert result == {"ok": True}
+
+    asyncio.run(run())

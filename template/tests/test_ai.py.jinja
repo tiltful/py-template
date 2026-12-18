@@ -1,0 +1,11 @@
+from __future__ import annotations
+
+import pytest
+
+from {{ package_name }}.ai import create_agent
+
+
+def test_create_agent_requires_a_model(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("AI_MODEL", raising=False)
+    with pytest.raises(RuntimeError, match="AI_MODEL"):
+        create_agent()

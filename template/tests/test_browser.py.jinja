@@ -1,0 +1,7 @@
+import inspect
+
+from {{ package_name }}.browser import page_title
+
+
+def test_browser_helper_is_async() -> None:
+    assert inspect.iscoroutinefunction(page_title)

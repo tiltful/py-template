@@ -1,0 +1,29 @@
+"""Small Polars and DuckDB data helpers."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+import duckdb
+import polars as pl
+
+
+def read_parquet(path: str | Path) -> pl.DataFrame:
+    """Read a Parquet file into a Polars DataFrame."""
+    return pl.read_parquet(path)
+
+
+def count_parquet_rows(path: str | Path) -> int:
+    """Count Parquet rows with DuckDB without loading the full file into Python."""
+    connection = duckdb.connect()
+    try:
+        row = connection.execute(
+            "SELECT COUNT(*) FROM read_parquet(?)",
+            [str(path)],
+        ).fetchone()
+        if row is None:
+            msg = "DuckDB did not return a row count."
+            raise RuntimeError(msg)
+        return int(row[0])
+    finally:
+        connection.close()
