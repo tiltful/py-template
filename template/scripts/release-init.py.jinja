@@ -51,7 +51,10 @@ def main() -> int:
     remote_main = git("ls-remote", "origin", "refs/heads/main", capture=True).split()
     local_head = git("rev-parse", "HEAD", capture=True)
     if not remote_main or remote_main[0] != local_head:
-        print("Push the current main commit to origin before initializing release tags.", file=sys.stderr)
+        print(
+            "Push the current main commit to origin before initializing release tags.",
+            file=sys.stderr,
+        )
         return 1
 
     git(
