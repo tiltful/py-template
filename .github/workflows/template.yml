@@ -260,6 +260,14 @@ jobs:
           git commit -m "✨ feat: exercise release tooling"
           task changelog:unreleased
           task release:dry
+          uv run python scripts/release.py --yes --no-push
+          grep -q '^version = "0.2.0"' pyproject.toml
+          git tag --list v0.2.0 | grep -q '^v0.2.0
+      - name: Resolve ML profile
+        if: ${{ !matrix.install }}
+        working-directory: ${{ runner.temp }}/generated
+        run: uv lock --check
+
       - name: Resolve ML profile
         if: ${{ !matrix.install }}
         working-directory: ${{ runner.temp }}/generated
