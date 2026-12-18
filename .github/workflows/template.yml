@@ -202,6 +202,7 @@ jobs:
           check_feature data "$DATA"
           check_feature browser "$BROWSER"
           check_feature ml "$ML"
+          test -f "$RUNNER_TEMP/generated/.github/workflows/ci.yml"
           test -f "$RUNNER_TEMP/generated/uv.lock"
           test -f "$RUNNER_TEMP/generated/.copier-answers.yml"
       - name: Install locked dependencies
