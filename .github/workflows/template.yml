@@ -249,6 +249,7 @@ jobs:
           task ci
           task build
           git init -b main
+          task hooks:install
           git config user.name "Template CI"
           git config user.email "template-ci@example.invalid"
           git add -A
