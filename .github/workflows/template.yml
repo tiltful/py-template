@@ -268,7 +268,3 @@ jobs:
         working-directory: ${{ runner.temp }}/generated
         run: uv lock --check
 
-      - name: Resolve ML profile
-        if: ${{ !matrix.install }}
-        working-directory: ${{ runner.temp }}/generated
-        run: uv lock --check
