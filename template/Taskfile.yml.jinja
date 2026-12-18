@@ -65,3 +65,28 @@ tasks:
   release:check:
     desc: Validate before release
     deps: [ci, build]
+  release:dry:
+    desc: Preview the next version and release notes
+    deps: [release:check]
+    cmds:
+      - uv run python scripts/release.py --dry-run
+  release:
+    desc: Create a release using the version suggested by Git-Cliff
+    deps: [release:check]
+    cmds:
+      - uv run python scripts/release.py
+  release:patch:
+    desc: Create a patch release
+    deps: [release:check]
+    cmds:
+      - uv run python scripts/release.py --bump patch
+  release:minor:
+    desc: Create a minor release
+    deps: [release:check]
+    cmds:
+      - uv run python scripts/release.py --bump minor
+  release:major:
+    desc: Create a major release
+    deps: [release:check]
+    cmds:
+      - uv run python scripts/release.py --bump major
