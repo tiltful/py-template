@@ -24,7 +24,7 @@ jobs:
       - name: Audit dependencies
         run: uv run --with pip-audit pip-audit
       - name: Generate SBOM
-        uses: anchore/sbom-action@v0
+        uses: anchore/sbom-action@v0.24.4
         with:
           path: .
           format: cyclonedx-json
