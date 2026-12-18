@@ -1,0 +1,43 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          version: "0.13.17"
+          python-version: "{{ python_version }}"
+          enable-cache: true
+      - name: Build distributions
+        run: uv build
+      - name: Audit dependencies
+        run: uv run --with pip-audit pip-audit
+      - name: Generate SBOM
+        uses: anchore/sbom-action@v0.24.4
+        with:
+          path: .
+          format: cyclonedx-json
+          output-file: dist/sbom.cdx.json
+          upload-artifact: true
+      - name: Generate changelog
+        uses: orhun/git-cliff-action@v4
+        id: cliff
+        with:
+          config: cliff.toml
+          args: --latest --strip header
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: {% raw %}${{ github.token }}{% endraw %}
+          CHANGELOG: {% raw %}${{ steps.cliff.outputs.content }}{% endraw %}
+        run: gh release create "${GITHUB_REF_NAME}" dist/* --title "${GITHUB_REF_NAME}" --notes "${CHANGELOG}"
