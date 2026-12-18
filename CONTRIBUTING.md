@@ -40,6 +40,6 @@ Git-Cliff uses these prefixes to group changelog entries. Keep the parser in `cl
 
 ## Local tooling
 
-The generated project pins uv, Task and Git-Cliff in `mise.toml`. Run `mise install` and `task setup` once. `task check` runs lint, formatting, type checking and tests; `task ci` also audits dependencies; `task release:check` additionally builds distributions.
+The generated project pins uv, Task and Git-Cliff in `mise.toml`. Run `mise install` and `task setup` once. `task check` runs lint, formatting, type checking and tests; `task ci` also audits dependencies; `task release:check` additionally builds distributions. After `git init`, run `task hooks:install` to install the local pre-commit hooks.
 
 Open a pull request against `main`. Do not merge until required checks pass and the change has been reviewed.
