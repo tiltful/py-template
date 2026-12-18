@@ -1,4 +1,4 @@
-# python-template
+# py-template
 
 <div align="center">
 
@@ -16,16 +16,12 @@ Install [uv](https://docs.astral.sh/uv/) and [Copier](https://copier.readthedocs
 
 ```sh
 uv tool install copier
-copier copy --trust gh:tiltful/python-template ./my-project
+copier copy --trust gh:tiltful/py-template ./my-project
 ```
 
 The questionnaire selects the project name, Python version, and optional integrations. Copier runs `uv lock` after rendering to create a reproducible lockfile. Review the template before granting permission to run its task.
 
-To use a specific template release:
-
-```sh
-copier copy --trust --vcs-ref v0.1.0 gh:tiltful/python-template ./my-project
-```
+For reproducible generation, pin Copier to a published template tag or commit with `--vcs-ref`.
 
 Update an existing project later with `copier update`.
 
