@@ -9,7 +9,7 @@ import os
 from pydantic_ai import Agent
 
 
-def create_agent(model: str | None = None) -> Agent[None, str]:
+def create_agent(model: str | None = None) -> Agent[object, str]:
     """Create an agent using an explicit model or the AI_MODEL environment variable."""
     model_name = model or os.environ.get("AI_MODEL")
     if not model_name:

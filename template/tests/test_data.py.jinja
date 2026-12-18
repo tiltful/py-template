@@ -1,7 +1,9 @@
+from pathlib import Path
+
 from {{ package_name }}.data import count_parquet_rows, read_parquet
 
 
-def test_parquet_helpers(tmp_path) -> None:
+def test_parquet_helpers(tmp_path: Path) -> None:
     import polars as pl
 
     path = tmp_path / "sample.parquet"
