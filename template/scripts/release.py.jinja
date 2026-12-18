@@ -43,12 +43,30 @@ def main() -> int:
             f"releases must be made from main (current branch: {branch or 'detached HEAD'})"
         )
 
-    git("fetch", "--tags", "origin")
-    upstream = git("rev-parse", "--abbrev-ref", "--symbolic-full-name", "@{upstream}", capture=True)
-    if upstream != "origin/main":
-        parser.error(f"main must track origin/main (current upstream: {upstream})")
-    if git("rev-list", "--left-right", "--count", "origin/main...HEAD", capture=True) != "0\t0":
-        parser.error("local main must be synchronized with origin/main before releasing")
+    has_origin = "origin" in git("remote", capture=True).splitlines()
+    if has_origin:
+        git("fetch", "--tags", "origin")
+    elif not (args.dry_run or args.no_push):
+        parser.error("an origin remote is required to push a release")
+
+    if not (args.dry_run or args.no_push):
+        upstream = git(
+            "rev-parse",
+            "--abbrev-ref",
+            "--symbolic-full-name",
+            "@{upstream}",
+            capture=True,
+        )
+        if upstream != "origin/main":
+            parser.error(f"main must track origin/main (current upstream: {upstream})")
+        if git(
+            "rev-list",
+            "--left-right",
+            "--count",
+            "origin/main...HEAD",
+            capture=True,
+        ) != "0\t0":
+            parser.error("local main must be synchronized with origin/main before releasing")
 
     cliff_args = ["git-cliff", "--bumped-version"]
     if args.bump != "auto":
