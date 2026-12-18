@@ -204,14 +204,14 @@ jobs:
           check_feature ml "$ML"
           test -f "$RUNNER_TEMP/generated/uv.lock"
           test -f "$RUNNER_TEMP/generated/.copier-answers.yml"
-      - name: Install Chromium
-        if: matrix.browser == true
-        working-directory: ${{ runner.temp }}/generated
-        run: uv run playwright install --with-deps chromium
       - name: Install locked dependencies
         if: matrix.install
         working-directory: ${{ runner.temp }}/generated
         run: uv sync --locked
+      - name: Install Chromium
+        if: matrix.browser == true && matrix.install
+        working-directory: ${{ runner.temp }}/generated
+        run: uv run playwright install --with-deps chromium
       - name: Run generated project checks
         if: matrix.install
         working-directory: ${{ runner.temp }}/generated

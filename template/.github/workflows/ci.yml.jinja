@@ -6,10 +6,6 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: ci
-  cancel-in-progress: true
-
 jobs:
   quality:
     runs-on: ubuntu-latest
@@ -20,14 +16,12 @@ jobs:
           version: "0.13.17"
           python-version: "{{ python_version }}"
           enable-cache: true
-      - name: Install Chromium
-{% if browser %}
-        run: uv run playwright install --with-deps chromium
-{% else %}
-        run: echo "Browser integration is not enabled."
-{% endif %}
       - name: Install locked dependencies
         run: uv sync --locked
+{% if browser %}
+      - name: Install Chromium
+        run: uv run playwright install --with-deps chromium
+{% endif %}
       - name: Run tests
         run: uv run --locked pytest
       - name: Lint

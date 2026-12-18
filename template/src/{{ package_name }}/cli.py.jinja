@@ -5,7 +5,7 @@ from rich.console import Console
 
 from .logging_config import configure_logging
 
-app = typer.Typer(no_args_is_help=True, help="{{ description }}")
+app = typer.Typer(no_args_is_help=True, help={{ description|to_json }})
 console = Console()
 
 
