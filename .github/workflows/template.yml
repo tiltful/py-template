@@ -268,3 +268,49 @@ jobs:
         working-directory: ${{ runner.temp }}/generated
         run: uv lock --check
 
+  python-compatibility:
+    name: Python ${{ matrix.python-version }} compatibility
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.12", "3.13", "3.14", "3.15"]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          version: "0.13.17"
+          enable-cache: true
+      - name: Install Copier
+        run: uv tool install copier==9.19.1
+      - name: Prepare minimal project
+        env:
+          PYTHON_VERSION: ${{ matrix.python-version }}
+        run: |
+          cat > /tmp/answers.yml <<EOF
+          project_name: python-compat
+          package_name: python_compat
+          description: Python compatibility smoke test.
+          python_version: "${PYTHON_VERSION}"
+          cli: false
+          automation: false
+          telegram: false
+          discord: false
+          ai: false
+          data: false
+          browser: false
+          ml: false
+          EOF
+      - name: Generate project
+        run: copier copy --defaults --trust --vcs-ref HEAD --data-file /tmp/answers.yml . "$RUNNER_TEMP/generated"
+      - name: Install locked dependencies
+        working-directory: ${{ runner.temp }}/generated
+        run: uv sync --locked
+      - name: Run checks on selected Python
+        working-directory: ${{ runner.temp }}/generated
+        run: |
+          uv run --locked python --version
+          uv run --locked pytest
+          uv run --locked ruff check .
+          uv run --locked ruff format --check .
+          uv run --locked ty check
