@@ -7,17 +7,22 @@ on:
     branches: [main]
 
 permissions:
-  actions: read
   contents: read
-  security-events: write
 
 jobs:
   scan:
-    name: Scan dependencies
-    uses: google/osv-scanner-action/.github/workflows/osv-scanner-reusable-pr.yml@v2.8.1
-    with:
-      scan-args: |-
-        --recursive
-        ./
-      upload-sarif: false
-      fail-on-vuln: true
+    name: Scan Python dependencies
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          version: "0.13.17"
+          python-version: "{{ python_version }}"
+      - name: Generate dependency lockfile
+        run: uv lock
+      - name: Scan dependencies
+        uses: google/osv-scanner-action/osv-scanner-action@v2.8.1
+        with:
+          scan-args: |-
+            --lockfile=./uv.lock
